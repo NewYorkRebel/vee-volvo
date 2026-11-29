@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Vee - finish sign-in</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f3f3f1; --card:#fff; --fg:#1a1a1a; --muted:#686868; --line:#e0e0dc; --accent:#1d5fa3; --on:#fff; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121212; --card:#1c1c1c; --fg:#ececec; --muted:#9b9b9b; --line:#2f2f2f; --accent:#7db3ec; --on:#0c1a29; --bad:#f07a71; } }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:520px; margin:48px auto; padding:0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  h1 { font-size:20px; margin:0 0 8px; }
+  p { color:var(--muted); margin:0 0 16px; }
+  a.btn { display:block; text-align:center; padding:14px; border-radius:10px; background:var(--accent); color:var(--on); font-weight:600; text-decoration:none; }
+  .bad { color:var(--bad); }
+  [hidden] { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div id="ok" hidden>
+      <h1>Almost done</h1>
+      <p>Volvo ID approved the sign-in. Click below to hand it to the Vee control panel running on your PC. The panel must be open on this computer.</p>
+      <a class="btn" id="go" href="#">Finish sign-in on this PC</a>
+    </div>
+    <div id="err" hidden>
+      <h1>Sign-in didn't complete</h1>
+      <p class="bad" id="errText"></p>
+      <p>Go back to the Vee control panel and try again.</p>
+    </div>
+    <div id="none" hidden>
+      <h1>Vee sign-in</h1>
+      <p>This page is where Volvo ID returns after you sign in from the Vee control panel. There's nothing to do here on its own.</p>
+    </div>
+  </div>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  if (q.get('error')) {
+    document.getElementById('err').hidden = false;
+    document.getElementById('errText').textContent = q.get('error') + (q.get('error_description') ? ': ' + q.get('error_description') : '');
+  } else if (q.get('code') && q.get('state')) {
+    const p = new URLSearchParams({ code: q.get('code'), state: q.get('state') });
+    document.getElementById('go').href = 'http://localhost:8765/callback?' + p.toString();
+    document.getElementById('ok').hidden = false;
+  } else {
+    document.getElementById('none').hidden = false;
+  }
+  // Remove the one-time code from the address bar and history.
+  history.replaceState(null, '', location.pathname);
+</script>
+</body>
+</html>
