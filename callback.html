@@ -13,7 +13,9 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
   h1 { font-size:20px; margin:0 0 8px; }
   p { color:var(--muted); margin:0 0 16px; }
-  a.btn { display:block; text-align:center; padding:14px; border-radius:10px; background:var(--accent); color:var(--on); font-weight:600; text-decoration:none; }
+  .btn { display:block; width:100%; box-sizing:border-box; text-align:center; padding:14px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:var(--on); font:inherit; font-weight:600; text-decoration:none; cursor:pointer; }
+  .btn.alt { background:transparent; color:var(--accent); }
+  .code { font:13px/1.5 ui-monospace,Consolas,monospace; word-break:break-all; padding:12px; border:1px solid var(--line); border-radius:8px; margin:0 0 12px; user-select:all; }
   .bad { color:var(--bad); }
   [hidden] { display:none; }
 </style>
@@ -23,8 +25,11 @@
   <div class="card">
     <div id="ok" hidden>
       <h1>Almost done</h1>
-      <p>Volvo ID approved the sign-in. Click below to hand it to the Vee control panel running on your PC. The panel must be open on this computer.</p>
-      <a class="btn" id="go" href="#">Finish sign-in on this PC</a>
+      <p><b>Using PowerShell?</b> Copy this code and paste it into the PowerShell window within a minute.</p>
+      <div class="code" id="code"></div>
+      <button class="btn" id="copy" type="button">Copy code</button>
+      <p style="margin-top:24px"><b>Using the Vee panel?</b> Click below instead. The panel must be running on this computer.</p>
+      <a class="btn alt" id="go" href="#">Finish sign-in in the panel</a>
     </div>
     <div id="err" hidden>
       <h1>Sign-in didn't complete</h1>
@@ -45,6 +50,11 @@
   } else if (q.get('code') && q.get('state')) {
     const p = new URLSearchParams({ code: q.get('code'), state: q.get('state') });
     document.getElementById('go').href = 'http://localhost:8765/callback?' + p.toString();
+    document.getElementById('code').textContent = q.get('code');
+    document.getElementById('copy').addEventListener('click', async (e) => {
+      try { await navigator.clipboard.writeText(q.get('code')); e.target.textContent = 'Copied'; }
+      catch { getSelection().selectAllChildren(document.getElementById('code')); e.target.textContent = 'Press Ctrl+C to copy'; }
+    });
     document.getElementById('ok').hidden = false;
   } else {
     document.getElementById('none').hidden = false;
