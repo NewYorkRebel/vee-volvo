@@ -43,8 +43,16 @@
   </div>
 </main>
 <script>
+  // The hosted Vee panel. Sign-ins it starts carry a state beginning with "c." and are forwarded there.
+  const HOSTED = 'https://vee.veeofsbg.workers.dev';
   const q = new URLSearchParams(location.search);
-  if (q.get('error')) {
+  const st = q.get('state') || '';
+  if (st.startsWith('c.') && !HOSTED.includes('YOUR-')) {
+    const p = new URLSearchParams();
+    for (const k of ['code', 'state', 'error', 'error_description']) if (q.get(k)) p.set(k, q.get(k));
+    document.getElementById('none').hidden = false;
+    location.replace(HOSTED + '/callback?' + p.toString());
+  } else if (q.get('error')) {
     document.getElementById('err').hidden = false;
     document.getElementById('errText').textContent = q.get('error') + (q.get('error_description') ? ': ' + q.get('error_description') : '');
   } else if (q.get('code') && q.get('state')) {
